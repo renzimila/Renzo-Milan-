@@ -1,0 +1,15 @@
+public class ShippingCalculator {
+    public static void main(String[] args) {
+        // Declare hardcoded variables
+        double orderTotal = 1250.50;
+        int stockQuantity = 0;
+
+        // Use ternary operators to determine shipping fee and item status
+        double shippingFee = (orderTotal >= 1000.0) ? 0.0 : 150.0;
+        String itemStatus = (stockQuantity > 0) ? "In Stock" : "Out of Stock";
+
+        // Print both calculated results clearly on separate lines
+        System.out.println("Shipping Fee: PHP " + shippingFee);
+        System.out.println("Item Availability: " + itemStatus);
+    }
+}
