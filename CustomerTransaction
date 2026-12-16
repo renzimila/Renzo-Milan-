@@ -1,0 +1,149 @@
+import java.util.Scanner;
+ public class CustomerTransaction {
+     // BUBBLE SORT
+     public static void bubbleSort(double[] amounts, String[] transID, boolean ascending) {
+         int n = amounts.length;
+         for(int i = 0; i < n‑1; i++){
+             for(int j = 0; j < n‑1‑i; j++){
+                 boolean swapCond = ascending ? (amounts[j] > amounts[j+1]) : (amounts[j] < amounts[j+1]);
+                 if(swapCond){
+                     // swap amount
+                     double tempAmt = amounts[j];
+                     amounts[j] = amounts[j+1];
+                     amounts[j+1] = tempAmt;
+                     // swap corresponding transaction ID
+                     String tempID = transID[j];
+                     transID[j] = transID[j+1];
+                     transID[j+1] = tempID;
+                 }
+             }
+         }
+     }
+     // SELECTION SORT
+     public static void selectionSort(double[] amounts, String[] transID, boolean ascending) {
+         int n = amounts.length;
+         for(int i = 0; i < n‑1; i++){
+             int selectIdx = i;
+             for(int j = i+1; j < n; j++){
+                 boolean check = ascending ? (amounts[j] < amounts[selectIdx]) : (amounts[j] > amounts[selectIdx]);
+                 if(check) selectIdx = j;
+             }
+             // swap
+             double tempAmt = amounts[i];
+             amounts[i] = amounts[selectIdx];
+             amounts[selectIdx] = tempAmt;
+             String tempID = transID[i];
+             transID[i] = transID[selectIdx];
+             transID[selectIdx] = tempID;
+         }
+     }
+     // INSERTION SORT
+     public static void insertionSort(double[] amounts, String[] transID, boolean ascending) {
+         int n = amounts.length;
+         for(int i = 1; i < n; i++){
+             double keyAmt = amounts[i];
+             String keyID = transID[i];
+             int j = i‑1;
+             boolean moveCond = ascending ? (amounts[j] > keyAmt) : (amounts[j] < keyAmt);
+             while(j >= 0 && moveCond){
+                 amounts[j+1] = amounts[j];
+                 transID[j+1] = transID[j];
+                 j‑‑;
+                 if(j >=0) moveCond = ascending ? (amounts[j] > keyAmt) : (amounts[j] < keyAmt);
+             }
+             amounts[j+1] = keyAmt;
+             transID[j+1] = keyID;
+         }
+     }
+     // MERGE SORT HELPERS
+     public static void merge(double[] amt, String[] tid, int l, int m, int r, boolean asc){
+         int n1 = m‑l+1;
+         int n2 = r‑m;
+         double[] Lamt = new double[n1];
+         double[] Ramt = new double[n2];
+         String[] Ltid = new String[n1];
+         String[] Rtid = new String[n2];
+         for(int i=0;i<n1;i++){ Lamt[i]=amt[l+i]; Ltid[i]=tid[l+i]; }
+         for(int j=0;j<n2;j++){ Ramt[j]=amt[m+1+j]; Rtid[j]=tid[m+1+j]; }
+         int i=0,j=0,k=l;
+         while(i<n1 && j<n2){
+             boolean pickLeft = asc ? (Lamt[i] <= Ramt[j]) : (Lamt[i] >= Ramt[j]);
+             if(pickLeft){
+                 amt[k]=Lamt[i]; tid[k]=Ltid[i]; i++;
+             }else{
+                 amt[k]=Ramt[j]; tid[k]=Rtid[j]; j++;
+             }
+             k++;
+         }
+         while(i<n1){ amt[k]=Lamt[i]; tid[k]=Ltid[i]; i++;k++; }
+         while(j<n2){ amt[k]=Ramt[j]; tid[k]=Rtid[j]; j++;k++; }
+     }
+     public static void mergeSort(double[] amt, String[] tid, int left, int right, boolean ascending){
+         if(left < right){
+             int mid = left + (right‑left)/2;
+             mergeSort(amt,tid,left,mid,ascending);
+             mergeSort(amt,tid,mid+1,right,ascending);
+             merge(amt,tid,left,mid,right,ascending);
+         }
+     }
+     public static void main(String[] args) {
+         Scanner sc = new Scanner(System.in);
+         // TASK 1: DYNAMIC INPUT
+         System.out.print("Enter total number of customer transactions: ");
+         int numTrans = sc.nextInt();
+         System.out.print("Enter number of item categories (columns for 2D array): ");
+         int numItems = sc.nextInt();
+         String[] transactionID = new String[numTrans];
+         double[] totalPurchase = new double[numTrans]; // 1D ARRAY
+         double[][] transactionMatrix = new double[numTrans][numItems]; // 2D ARRAY
+         for(int cust = 0; cust < numTrans; cust++){
+             System.out.print("\nTransaction ID for Customer #"+(cust+1)+": ");
+             transactionID[cust] = sc.next();
+             double sum = 0;
+             for(int item = 0; item < numItems; item++){
+                 System.out.print("  Item #"+(item+1)+" amount: ");
+                 transactionMatrix[cust][item] = sc.nextDouble();
+                 sum += transactionMatrix[cust][item];
+             }
+             totalPurchase[cust] = sum;
+         }
+         // TASK 2: DISPLAY RAW DATA USING NESTED LOOPS
+         System.out.println("\n===== RAW TRANSACTION SUMMARY TABLE =====");
+         System.out.printf("%‑15s %‑20s %‑15s\n","Trans ID","Item Breakdown","Total Purchase");
+         for(int i = 0; i < numTrans; i++){
+             System.out.printf("%‑15s ", transactionID[i]);
+             for(int j = 0; j < numItems; j++){
+                 System.out.printf("%.2f ", transactionMatrix[i][j]);
+             }
+             System.out.printf("      %.2f\n", totalPurchase[i]);
+         }
+         // TASK 3: CHOOSE SORTING ALGORITHM + ORDER
+         System.out.println("\n===== SELECT SORTING ALGORITHM =====");
+         System.out.println("A ‑ Bubble Sort");
+         System.out.println("B ‑ Selection Sort");
+         System.out.println("C ‑ Insertion Sort");
+         System.out.println("D ‑ Merge Sort");
+         System.out.print("Enter your choice (A/B/C/D): ");
+         char sortChoice = sc.next().toUpperCase().charAt(0);
+         System.out.print("Sort by (A‑Ascending / D‑Descending): ");
+         char orderChoice = sc.next().toUpperCase().charAt(0);
+         boolean ascending = (orderChoice == 'A');
+         // MAKE COPY SO WE DON'T MODIFY THE ORIGINAL RAW DATA
+         double[] sortAmount = totalPurchase.clone();
+         String[] sortID = transactionID.clone();
+         switch(sortChoice){
+             case 'A': bubbleSort(sortAmount, sortID, ascending); break;
+             case 'B': selectionSort(sortAmount, sortID, ascending); break;
+             case 'C': insertionSort(sortAmount, sortID, ascending); break;
+             case 'D': mergeSort(sortAmount, sortID, 0, sortAmount.length‑1, ascending); break;
+             default: System.out.println("Invalid selection!"); sc.close(); return;
+         }
+         // PRINT SORTED OUTPUT
+         System.out.println("\n===== SORTED TRANSACTION LIST =====");
+         System.out.printf("%‑15s %‑15s\n","Transaction ID","Total Purchase Amount");
+         for(int x = 0; x < numTrans; x++){
+             System.out.printf("%‑15s %.2f\n", sortID[x], sortAmount[x]);
+         }
+         sc.close();
+     }
+ }
